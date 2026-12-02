@@ -80,6 +80,7 @@ function changeEndpoint() {
     _autocompleteCache = {};
     _autocompleteCachePromise = {};
     checkEndpointHealth();
+    if (typeof refreshDataVersion === 'function') refreshDataVersion();
 }
 
 function changeExamplesRepo() {
@@ -1501,6 +1502,8 @@ function start(){
     // Initialize endpoint health indicator
     $('#endpoint-health-dot').tooltip({ placement: 'bottom', trigger: 'hover' });
     checkEndpointHealth();
+    // Data release line under the endpoint box (dataversion.js; off unless configured)
+    if (typeof refreshDataVersion === 'function') refreshDataVersion();
 
     // Show welcome panel on page load (per D-09)
     showWelcomePanel();

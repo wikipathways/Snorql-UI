@@ -39,6 +39,48 @@ window.SNORQL_CONFIG = {
     linkouts: [],
     // WikiPathways label for the endpoint field; index.html keeps the generic default.
     endpointLabel: "SPARQL Endpoint:",
+    // Optional line under the endpoint box naming the data release (assets/js/dataversion.js).
+    // Leave it out, or leave query empty, and nothing is shown and no request is made.
+    //   query  - SPARQL SELECT run against the endpoint in the field; the first row is used
+    //   var    - binding to show (default: the first projected variable)
+    //   label  - plain-text prefix (default "Data version"; "" shows the value only)
+    //   urlVar - optional binding with an http(s) IRI; the value then links to it
+    // The values are shown as plain text. For WikiPathways: the newest release described
+    // in the VoID graph, e.g. 20261110, linked to its folder on data.wikipathways.org.
+    dataVersion: {
+        query: 'PREFIX void: <http://rdfs.org/ns/void#>\n' +
+            'PREFIX pav: <http://purl.org/pav/>\n' +
+            'SELECT ?version ?date ?release WHERE {\n' +
+            '  GRAPH <http://rdf.wikipathways.org/graph/void> {\n' +
+            '    ?release a void:Dataset ; pav:createdOn ?date .\n' +
+            '    FILTER(STRSTARTS(STR(?release), "https://data.wikipathways.org/") && STRENDS(STR(?release), "/rdf/"))\n' +
+            '    BIND(STRBEFORE(STRAFTER(STR(?release), "https://data.wikipathways.org/"), "/") AS ?version)\n' +
+            '  }\n' +
+            '} ORDER BY DESC(?date) LIMIT 1',
+        var: "version",
+        label: "Data release",
+        urlVar: "release"
+    },
+    // Footer rows (applied by assets/js/branding.js). Setting footer replaces the line in
+    // index.html, so the first row repeats it. The second row links the registries that
+    // list this endpoint.
+    footer: [
+        [
+            "Powered by ", { label: "WikiPathways", url: "https://wikipathways.org/" },
+            " (doi:", { label: "10.1093/nar/gkad960", url: "https://doi.org/10.1093/nar/gkad960" },
+            ") and ", { label: "Snorql - Extended Edition", url: "https://github.com/wikipathways/snorql-extended" },
+            " - Licenced Under ",
+            { image: "https://mirrors.creativecommons.org/presskit/icons/zero.svg", url: "http://creativecommons.org/publicdomain/zero/1.0", alt: "CC0", height: 25 }
+        ],
+        [
+            "Listed in: ",
+            { label: "YummyData", url: "https://yummydata.org/endpoint/18", title: "Daily endpoint checks and scores" }, " · ",
+            { label: "KG-Registry", url: "https://kghub.org/kg-registry/resource/wikipathways/wikipathways.html" }, " · ",
+            { label: "bio.tools", url: "https://bio.tools/wikipathways" }, " · ",
+            { label: "re3data", url: "https://www.re3data.org/repository/r3d100013316" }, " · ",
+            { label: "FAIRsharing", url: "https://fairsharing.org/FAIRsharing.1x53qk" }
+        ]
+    ],
     // Optional branding (applied by assets/js/branding.js). Leave a key out to
     // keep the markup in index.html. Text is set as plain text and URLs are
     // allowlisted; there is no raw-HTML option. Colours go in assets/css/theme.css.

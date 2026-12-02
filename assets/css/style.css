@@ -15,7 +15,7 @@
 }
 
 footer{
-    height: 50px;
+    min-height: 50px;
     background-color: #f5f5f5;
 }
 
@@ -29,6 +29,25 @@ footer p{
 
 #result{
   margin-bottom: 50px;
+}
+
+/* A footer of several rows (config.footer as a list of rows, see branding.js): closer rows,
+   later rows in smaller type, and more room under the results so the taller fixed footer
+   doesn't cover their last lines. */
+footer p.footer-row{
+    margin-block-start: 6px;
+    margin-block-end: 6px;
+}
+footer p.footer-row + p.footer-row{
+    font-size: 12px;
+}
+body:has(footer p.footer-row) #result{
+    margin-bottom: 90px;
+}
+@media (max-width: 767px) {
+    body:has(footer p.footer-row) #result{
+        margin-bottom: 130px;
+    }
 }
 
 .row{
@@ -496,4 +515,17 @@ footer p{
         padding-top: 5px;
         padding-bottom: 5px;
     }
+}
+
+/* Data release line under the endpoint box (dataversion.js). Empty, it takes no space. */
+.navbar-form .data-version {
+    clear: both;
+    margin-top: 3px;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: right;
+    color: #777;
+}
+.navbar-form .data-version:empty {
+    display: none;
 }
