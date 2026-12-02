@@ -67,6 +67,7 @@ All configuration lives in `assets/js/config.js`. Edit this file to customize th
 | `renderers.enableSMILESRenderer` | `false` | When `true`, renders SMILES chemical structure strings as images via the CDKDepict service. Only useful for chemistry datasets. |
 | `namespaces` | 7 standard prefixes | RDF namespace prefix mappings used to display compact QNames (e.g., `rdfs:label` instead of full URIs) in query results. |
 | `linkouts` | `[]` (empty) | Ordered array of navbar linkout buttons, each `{ label, url, authors?, icon? }`, rendered by `assets/js/linkouts.js`. Empty (the default) renders none. See [Navbar Linkouts](#navbar-linkouts) below. |
+| `dataVersion` | not set | `{ query, var?, label?, urlVar? }`: a line under the endpoint box naming the data release, filled by a SPARQL query (`assets/js/dataversion.js`). Not set or an empty `query`: nothing shown, no request. See [Data release line](#data-release-line) below. |
 
 **Note:** For Docker deployments, three fields (`endpoint`, `title`, `examplesRepo`) are set via `.env` environment variables and injected at container startup. All other `config.js` fields (including `linkouts`) must be edited directly in the file — see the Docker note under [Navbar Linkouts](#navbar-linkouts) for the config-file override path.
 
@@ -222,6 +223,31 @@ there. The footer is a list of plain-text strings, `{ label, url, title }` links
 http(s)/mailto, so there is no way (and no need) to inject raw markup.
 For a footer of several lines, give a list of lists: each inner list is one line, in its own
 `<p class="footer-row">` that `theme.css` can style.
+With several lines, the second and later ones are set in smaller type and the results get
+more bottom margin, so the fixed footer doesn't cover their last lines. Setting `footer`
+replaces the line in `index.html`, so repeat anything from it you want to keep.
+
+### Data release line
+
+`dataVersion` shows which release the endpoint serves, under the endpoint box, for example
+`Data release: 20261110`. The query runs against the endpoint in the field when the page
+loads and again whenever the endpoint changes. Only the first result row is used.
+
+```javascript
+dataVersion: {
+    query: 'PREFIX pav: <http://purl.org/pav/>\n' +
+        'SELECT ?version WHERE { GRAPH <http://example.org/void> { <http://example.org/dataset> pav:version ?version } } LIMIT 1',
+    var: "version",          // binding to show; default: the first projected variable
+    label: "Data version",   // plain-text prefix (the default); "" shows the value only
+    urlVar: ""               // optional binding with an http(s) IRI to link the value to
+},
+```
+
+Write the query against the metadata your endpoint actually has, and name the dataset if
+the VoID describes more than one: a generic `?ds a void:Dataset ... LIMIT 1` can pick one
+without a version and show nothing. A failed query or an empty result leaves the line
+empty. The values come from the endpoint, so they are shown as plain text, and only an
+http(s) IRI becomes a link. On a dark navbar, set a colour for `.data-version` in `theme.css`.
 
 ### Colours and layout
 

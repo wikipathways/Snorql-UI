@@ -248,9 +248,10 @@ Create the directory first: `mkdir virtuoso-data`
 | Examples repo | `assets/js/snorql.js` | `_examples_repo` variable |
 | Page title | `index.html` | `<title>` tag |
 | Logo | `assets/images/` | Replace logo files |
-| Footer | `index.html` | Edit footer section |
+| Footer | `assets/js/config.js` | `footer` items or rows (see [FORK.md](FORK.md#logo-favicon-footer-endpoint-label)) |
 | Namespaces | `assets/js/config.js` | `namespaces` object in `SNORQL_CONFIG` |
 | Navbar linkouts | `assets/js/config.js` | `linkouts` array in `SNORQL_CONFIG` (see below) |
+| Data release line | `assets/js/config.js` | `dataVersion` query (see [FORK.md](FORK.md#data-release-line)) |
 | Bitly token | `assets/js/config.js` | `bitlyToken` (or `SNORQL_BITLY_TOKEN`; empty disables shortening) |
 
 ### Navbar Linkouts

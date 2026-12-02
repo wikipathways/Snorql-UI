@@ -27,6 +27,7 @@
     "clearLegacyCookies": "writable",
     "findGetParameter": "writable",
     "changeEndpoint": "writable",
+    "refreshDataVersion": "readonly",
     "changeExamplesRepo": "writable",
     "getPrefixes": "writable",
     "mainAjax": "writable",
