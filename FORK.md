@@ -68,6 +68,7 @@ All configuration lives in `assets/js/config.js`. Edit this file to customize th
 | `namespaces` | 7 standard prefixes | RDF namespace prefix mappings used to display compact QNames (e.g., `rdfs:label` instead of full URIs) in query results. |
 | `linkouts` | `[]` (empty) | Ordered array of navbar linkout buttons, each `{ label, url, authors?, icon? }`, rendered by `assets/js/linkouts.js`. Empty (the default) renders none. See [Navbar Linkouts](#navbar-linkouts) below. |
 | `dataVersion` | not set | `{ query, var?, label?, urlVar? }`: a line under the endpoint box naming the data release, filled by a SPARQL query (`assets/js/dataversion.js`). Not set or an empty `query`: nothing shown, no request. See [Data release line](#data-release-line) below. |
+| `labelPrefixes` | not set | `{ PREFIX: { namespace, query, idPattern? } }`: lets a query name ontology terms by label (`AOPO:adverse_outcome_pathway`) instead of by numeric ID (`assets/js/labelnames.js`). Not set: queries are sent unchanged and no list is loaded. See [Term names](#term-names) below. |
 
 **Note:** For Docker deployments, three fields (`endpoint`, `title`, `examplesRepo`) are set via `.env` environment variables and injected at container startup. All other `config.js` fields (including `linkouts`) must be edited directly in the file — see the Docker note under [Navbar Linkouts](#navbar-linkouts) for the config-file override path.
 
@@ -248,6 +249,43 @@ the VoID describes more than one: a generic `?ds a void:Dataset ... LIMIT 1` can
 without a version and show nothing. A failed query or an empty result leaves the line
 empty. The values come from the endpoint, so they are shown as plain text, and only an
 http(s) IRI becomes a link. On a dark navbar, set a colour for `.data-version` in `theme.css`.
+
+### Term names
+
+Ontologies with opaque IDs (`AOPO:0000062`) are hard to write queries against. With
+`labelPrefixes`, a query in the editor can name the term instead, as
+`AOPO:adverse_outcome_pathway`, and the editor puts the ID in its place when the query is
+sent. The text in the editor and in shared links keeps the name.
+
+```javascript
+labelPrefixes: {
+    AOPO: {
+        namespace: "http://purl.obolibrary.org/obo/AOPO_",
+        idPattern: "^\\d{7}$",   // local names that are already IDs; left alone
+        query: 'SELECT ?term ?label ?short WHERE {\n' +
+            '  ?term <http://www.w3.org/2000/01/rdf-schema#label> ?label .\n' +
+            '  OPTIONAL { ?term <http://www.geneontology.org/formats/oboInOwl#shorthand> ?short }\n' +
+            '  FILTER(STRSTARTS(STR(?term), "http://purl.obolibrary.org/obo/AOPO_"))\n' +
+            '}'
+    }
+},
+```
+
+- The query runs against the endpoint in the field when the page loads and whenever the
+  endpoint changes. It binds `?term` and `?label`, and optionally `?short`, a curated short
+  name that wins over the label.
+- A name is the label in lower case with every run of other characters turned into `_`:
+  "adverse outcome pathway" is `adverse_outcome_pathway`. Another case, or `-` for `_`,
+  works too. A name that two terms share is refused; use the ID.
+- A name the list does not have stops the query with a message and up to three suggestions,
+  instead of an empty result. Names in string literals, `<IRIs>` and comments are left
+  alone, and so is the prefix when the query declares it with another namespace.
+- Hovering a term shows its label, or the ID a name stands for. Typing `AOPO:` lists
+  the names (CodeMirror's show-hint addon).
+- A name works in this editor only. The endpoint knows only the ID, and a name copied out of the
+  editor is a valid but non-existent IRI that matches nothing. Labels can also change in a
+  later ontology release, while IDs stay. So shared example queries should use the IDs, with
+  the label in a comment if it helps.
 
 ### Colours and layout
 
