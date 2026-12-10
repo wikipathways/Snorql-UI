@@ -252,6 +252,7 @@ Create the directory first: `mkdir virtuoso-data`
 | Namespaces | `assets/js/config.js` | `namespaces` object in `SNORQL_CONFIG` |
 | Navbar linkouts | `assets/js/config.js` | `linkouts` array in `SNORQL_CONFIG` (see below) |
 | Data release line | `assets/js/config.js` | `dataVersion` query (see [FORK.md](FORK.md#data-release-line)) |
+| Term names for IDs | `assets/js/config.js` | `labelPrefixes` (see [FORK.md](FORK.md#term-names)) |
 | Bitly token | `assets/js/config.js` | `bitlyToken` (or `SNORQL_BITLY_TOKEN`; empty disables shortening) |
 
 ### Navbar Linkouts

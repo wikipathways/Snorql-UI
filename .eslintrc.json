@@ -28,6 +28,8 @@
     "findGetParameter": "writable",
     "changeEndpoint": "writable",
     "refreshDataVersion": "readonly",
+    "refreshLabelNames": "readonly",
+    "LabelNames": "readonly",
     "changeExamplesRepo": "writable",
     "getPrefixes": "writable",
     "mainAjax": "writable",

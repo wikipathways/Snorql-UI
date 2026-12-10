@@ -47,6 +47,9 @@ window.SNORQL_CONFIG = {
     //   urlVar - optional binding with an http(s) IRI; the value then links to it
     // The values are shown as plain text. For WikiPathways: the newest release described
     // in the VoID graph, e.g. 20261110, linked to its folder on data.wikipathways.org.
+    // Optional: name ontology terms by label in queries, e.g. AOPO:adverse_outcome_pathway
+    // for AOPO:0000062 (assets/js/labelnames.js; see FORK.md, "Term names"). Not set: off.
+    //   labelPrefixes: { PREFIX: { namespace, query, idPattern } }
     dataVersion: {
         query: 'PREFIX void: <http://rdfs.org/ns/void#>\n' +
             'PREFIX pav: <http://purl.org/pav/>\n' +

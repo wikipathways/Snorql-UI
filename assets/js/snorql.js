@@ -81,6 +81,7 @@ function changeEndpoint() {
     _autocompleteCachePromise = {};
     checkEndpointHealth();
     if (typeof refreshDataVersion === 'function') refreshDataVersion();
+    if (typeof refreshLabelNames === 'function') refreshLabelNames();
 }
 
 function changeExamplesRepo() {
@@ -160,6 +161,12 @@ function buildUsedPrefixes(query) {
 // to-send query with the appropriate PREFIX preamble prepended,
 // honoring CONFIG.sendPrefixBlock ('auto' | true | false).
 function prepareQueryForSend(rawQuery) {
+    // Term names (AOPO:adverse_outcome_pathway) become IDs first; labelnames.js, off
+    // unless labelPrefixes is configured. Names it can't resolve stay as they are;
+    // doQuery() and exportResults() refuse to send those (labelNameProblems()).
+    if (typeof LabelNames !== 'undefined' && LabelNames && LabelNames.prepare) {
+        rawQuery = LabelNames.prepare(rawQuery).query;
+    }
     var mode = (window.SNORQL_CONFIG && window.SNORQL_CONFIG.sendPrefixBlock !== undefined)
         ? window.SNORQL_CONFIG.sendPrefixBlock
         : 'auto';
@@ -1504,6 +1511,9 @@ function start(){
     checkEndpointHealth();
     // Data release line under the endpoint box (dataversion.js; off unless configured)
     if (typeof refreshDataVersion === 'function') refreshDataVersion();
+    // Term names for configured prefixes (labelnames.js; off unless configured)
+    if (typeof refreshLabelNames === 'function') refreshLabelNames();
+    if (typeof LabelNames !== 'undefined' && LabelNames && typeof editor !== 'undefined') LabelNames.attachEditor(editor);
 
     // Show welcome panel on page load (per D-09)
     showWelcomePanel();
@@ -1525,7 +1535,48 @@ function hideQuerySpinner() {
     $('#query-button').prop('disabled', false).val('Query');
 }
 
+// Term names that can't be resolved, as LabelNames problems ([] when the feature is off).
+function labelNameProblems(sparql) {
+    if (typeof LabelNames === 'undefined' || !LabelNames || !LabelNames.prepare) return [];
+    return LabelNames.prepare(sparql).problems;
+}
+
+// Show why a query with unresolved term names was not sent.
+function showLabelNameProblems(problems) {
+    hideQuerySpinner();
+    var text = LabelNames.describeProblems(problems);
+    var container = document.createElement('div');
+    var alertBox = document.createElement('div');
+    alertBox.className = 'alert alert-warning';
+    alertBox.appendChild(document.createTextNode(text.message));
+    container.appendChild(alertBox);
+    text.hint.split('\n').forEach(function(line) {
+        var p = document.createElement('p');
+        p.className = 'error-hint';
+        p.appendChild(document.createTextNode(line));
+        container.appendChild(p);
+    });
+    setResult(container);
+}
+
+// Runs `send` once the term-name list is loaded (when the query uses names), or shows
+// why the query can't be sent. Returns nothing; `send` runs at most once.
+function whenLabelNamesResolved(sparql, send) {
+    if (typeof LabelNames !== 'undefined' && LabelNames && LabelNames.mustWait && LabelNames.mustWait(sparql)) {
+        showQuerySpinner();
+        LabelNames.whenReady(function() { whenLabelNamesResolved(sparql, send); });
+        return;
+    }
+    var problems = labelNameProblems(sparql);
+    if (problems.length) { showLabelNameProblems(problems); return; }
+    send();
+}
+
 function doQuery(url, sparql, callback) {
+    whenLabelNamesResolved(sparql, function() { sendQuery(url, sparql, callback); });
+}
+
+function sendQuery(url, sparql, callback) {
 
     service = new SPARQL.Service(url);
     var _phase9Prefixed = prepareQueryForSend(sparql);   // RELIAB-03: compute once for chooseMethod + service.query (declare-once-reuse-twice)
@@ -2079,6 +2130,10 @@ function exportResults(url, sparql, type, output) {
 
     // Named now, not when the results arrive: another example may be on screen by then.
     var filename = downloadFilename(type);
+    whenLabelNamesResolved(sparql, function() { sendExport(url, sparql, type, filename); });
+}
+
+function sendExport(url, sparql, type, filename) {
     service = new SPARQL.Service(url);
     var _phase9Prefixed = prepareQueryForSend(sparql);   // RELIAB-03: compute once for chooseMethod + service.query (declare-once-reuse-twice)
     service.setMethod(chooseMethod(url, _phase9Prefixed));
