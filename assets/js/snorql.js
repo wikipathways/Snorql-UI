@@ -1810,12 +1810,16 @@ function displayResult(json, resultTitle) {
 // Both act on the rendered table only. Downloads re-run the query and always contain every row.
 
 // Text of one row, cells joined by a tab so a filter word cannot match across a cell boundary.
+// A cell with a short name (dcterms:title) also counts with its full IRI.
 // Cached on the row: results can run to tens of thousands of rows and the filter runs per keystroke.
 function resultRowText(row) {
     if (row._snorqlFilterText === undefined) {
         var parts = [];
         for (var i = 0; i < row.cells.length; i++) {
-            parts.push((row.cells[i].textContent || '').trim());
+            var text = (row.cells[i].textContent || '').trim();
+            parts.push(text);
+            var link = row.cells[i].querySelector('.uri a');
+            if (link && link.title !== text) parts.push(link.title);
         }
         row._snorqlFilterText = parts.join('\t').toLowerCase();
     }
@@ -1967,22 +1971,27 @@ function jsonToHTML(json) {
     return table;
 }
 
+// Short name of an IRI, such as dcterms:title, from CONFIG.namespaces ({ prefix: IRI }).
+// The longest matching namespace wins: cur: is wp# followed by "Curation:", so it has to go
+// before wp:. Returns null when no namespace matches or when what is left is not a plain
+// local name (it holds a slash or a #, for example), because prefix:rest would then not be
+// a name that works in a query.
 function toQName(uri) {
-    for (nsURI in CONFIG.namespaces) {
-        if (uri.indexOf(nsURI) == 0) {
-            return CONFIG.namespaces[nsURI] + ':' + uri.substring(nsURI.length);
+    var namespaces = CONFIG.namespaces || {};
+    var best = null;
+    for (var prefix in namespaces) {
+        var ns = namespaces[prefix];
+        if (ns && uri.indexOf(ns) === 0 && (best === null || ns.length > namespaces[best].length)) {
+            best = prefix;
         }
     }
-    return null;
+    if (best === null) return null;
+    var localName = uri.substring(namespaces[best].length);
+    return /^[\w:](?:[\w.:-]*[\w:-])?$/.test(localName) ? best + ':' + localName : null;
 }
 
 function toQNameOrURI(uri) {
-    for (nsURI in CONFIG.namespaces) {
-        if (uri.indexOf(nsURI) == 0) {
-            return CONFIG.namespaces[nsURI] + ':' + uri.substring(nsURI.length);
-        }
-    }
-    return '<' + uri + '>';
+    return toQName(uri) || '<' + uri + '>';
 }
 
 var xsdNamespace = 'http://www.w3.org/2001/XMLSchema#';
@@ -2020,18 +2029,12 @@ function nodeToHTML(node, linkMaker) {
 
             var span = document.createElement('span');
             span.className = 'uri';
-            var qname = toQName(node.value);
             var a = document.createElement('a');
             a.href = node.value;
             a.target = "_blank";
-
-            if (qname) {
-                a.appendChild(document.createTextNode(qname));
-                span.appendChild(a);
-            } else {
-                a.appendChild(document.createTextNode(node.value));
-                span.appendChild(a);
-            }
+            a.title = node.value;   // the full IRI; the results filter searches it too
+            a.appendChild(document.createTextNode(toQName(node.value) || node.value));
+            span.appendChild(a);
 
             return span;
         }
