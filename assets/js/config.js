@@ -99,6 +99,9 @@ window.SNORQL_CONFIG = {
     //     " | Data: ", { label: "CC-BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/", title: "Data licence" },
     //     " ", { image: "assets/images/partner.png", url: "https://example.org", alt: "Partner", height: 25 }
     //   ],
+    // Prefix -> IRI. Results show an IRI that starts with one of these as a short name
+    // (dcterms:title); the longest match wins, so cur: goes before wp:. The same prefixes
+    // are declared for a query that uses them without a PREFIX line (see sendPrefixBlock).
     namespaces: {
         rdf: "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
         rdfs: "http://www.w3.org/2000/01/rdf-schema#",
@@ -107,6 +110,8 @@ window.SNORQL_CONFIG = {
         dc: "http://purl.org/dc/elements/1.1/",
         dcterms: "http://purl.org/dc/terms/",
         foaf: "http://xmlns.com/foaf/0.1/",
+        wp: "http://vocabularies.wikipathways.org/wp#",
+        gpml: "http://vocabularies.wikipathways.org/gpml#",
         cur: "http://vocabularies.wikipathways.org/wp#Curation:"
     },
     autocompleteTypes: {

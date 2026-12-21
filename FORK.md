@@ -65,7 +65,7 @@ All configuration lives in `assets/js/config.js`. Edit this file to customize th
 | `showLiteralType` | `false` | When `true`, displays RDF literal datatypes (e.g., `^^xsd:string`) in query results. |
 | `renderers.enableSVGRenderer` | `false` | When `true`, renders SVG content inline in result table cells instead of showing the raw markup. |
 | `renderers.enableSMILESRenderer` | `false` | When `true`, renders SMILES chemical structure strings as images via the CDKDepict service. Only useful for chemistry datasets. |
-| `namespaces` | 7 standard prefixes | RDF namespace prefix mappings used to display compact QNames (e.g., `rdfs:label` instead of full URIs) in query results. |
+| `namespaces` | standard and WikiPathways prefixes | RDF namespace prefix mappings used to display compact QNames (e.g., `rdfs:label` instead of full URIs) in query results. |
 | `linkouts` | `[]` (empty) | Ordered array of navbar linkout buttons, each `{ label, url, authors?, icon? }`, rendered by `assets/js/linkouts.js`. Empty (the default) renders none. See [Navbar Linkouts](#navbar-linkouts) below. |
 | `dataVersion` | not set | `{ query, var?, label?, urlVar? }`: a line under the endpoint box naming the data release, filled by a SPARQL query (`assets/js/dataversion.js`). Not set or an empty `query`: nothing shown, no request. See [Data release line](#data-release-line) below. |
 | `labelPrefixes` | not set | `{ PREFIX: { namespace, query, idPattern? } }`: lets a query name ontology terms by label (`AOPO:adverse_outcome_pathway`) instead of by numeric ID (`assets/js/labelnames.js`). Not set: queries are sent unchanged and no list is loaded. See [Term names](#term-names) below. |
@@ -307,6 +307,14 @@ static metadata; anything that changes the page belongs in `config.js` and `them
 ### Namespaces
 
 Add your domain-specific namespace prefixes to the `namespaces` object in `config.js`. These prefixes are used to display compact QNames in query results instead of full URIs.
+
+- When several namespaces match, the longest one is used.
+- An IRI stays in full when no namespace matches, or when the rest of it is not a plain name
+  (for example because it contains a `/` or `#`).
+- The link and its tooltip have the full IRI, the results filter finds both forms, and
+  downloads always have the full IRI.
+- Depending on `sendPrefixBlock` (below), these prefixes are also declared for queries that
+  use them without a `PREFIX` line.
 
 ```javascript
 namespaces: {

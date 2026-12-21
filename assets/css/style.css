@@ -90,6 +90,11 @@ body:has(footer p.footer-row) #result{
     margin-left: 8px;
 }
 
+/* true or false, the answer to an ASK query */
+.ask-result {
+    font-size: 24px;
+}
+
 #queryresults th.sortable {
     cursor: pointer;
     user-select: none;

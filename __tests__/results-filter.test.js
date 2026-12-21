@@ -40,7 +40,7 @@ beforeEach(() => {
 function uri(value) { return { type: 'uri', value: value }; }
 function lit(value) { return { type: 'literal', value: value }; }
 
-// URIs render as their full text in the results table.
+// No prefix is configured for this namespace, so these URIs render in full (short names: qnames.test.js).
 function sampleJson() {
   return {
     head: { vars: ['aop', 'title', 'n'] },
