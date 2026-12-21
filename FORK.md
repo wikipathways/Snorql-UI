@@ -224,9 +224,9 @@ there. The footer is a list of plain-text strings, `{ label, url, title }` links
 http(s)/mailto, so there is no way (and no need) to inject raw markup.
 For a footer of several lines, give a list of lists: each inner list is one line, in its own
 `<p class="footer-row">` that `theme.css` can style.
-With several lines, the second and later ones are set in smaller type and the results get
-more bottom margin, so the fixed footer doesn't cover their last lines. Setting `footer`
-replaces the line in `index.html`, so repeat anything from it you want to keep.
+With several lines, the second and later ones are set in smaller type. The footer is at the
+end of the page, below the results. Setting `footer` replaces the line in `index.html`, so
+repeat anything from it you want to keep.
 
 ### Data release line
 

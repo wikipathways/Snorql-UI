@@ -873,13 +873,32 @@ function filterTreeBySearch(nodes, lowerPattern) {
     return result;
 }
 
-function searchExamples(pattern, suffix) {
-    if (!pattern || !_fullTreeData) return;
+// Draw the examples tree of the panel ('') or of the window in fullscreen mode ('-fs'):
+// everything when its search field is empty, otherwise the matches with their folders open.
+// Also called when the list has loaded, so text typed before that is not ignored.
+function filterExamples(suffix) {
+    if (!_fullTreeData) return;
 
-    var lowerPattern = pattern.toLowerCase();
-    var filtered = filterTreeBySearch(_fullTreeData, lowerPattern);
+    // The description of an example under the pointer would stay behind without its row.
+    $('.popover').remove();
 
+    var pattern = ($('#input-search' + suffix).val() || '').trim().toLowerCase();
+    if (!pattern) {
+        initTreeview(JSON.parse(JSON.stringify(_fullTreeData)), suffix);
+        return;
+    }
+
+    var filtered = filterTreeBySearch(_fullTreeData, pattern);
+    var $tree = $('#examples' + suffix);
+    if (filtered.length === 0) {
+        if ($tree.data('treeview')) $tree.treeview('remove');
+        $tree.empty().append($('<p class="text-muted examples-no-match"></p>').text('No examples match.'));
+        return;
+    }
     initTreeview(filtered, suffix);
+    if (filtered.some(function(node) { return node.nodes; })) {
+        $tree.treeview('expandAll', { silent: true });
+    }
 }
 
 // Show an example query from an .rq file: description panel, parameter panel and editor.
@@ -1023,8 +1042,8 @@ function loadExamplesHistory() {
 function fetchIndexExamples(suffix) {
     loadExamplesIndex().done(function(index) {
         var tree = ExamplesIndex.buildTree(index);
-        _fullTreeData = JSON.parse(JSON.stringify(tree));
-        initTreeview(tree, suffix);
+        _fullTreeData = tree;
+        filterExamples(suffix);
     }).fail(function(xhr) {
         // No published index (yet): list the .rq files as before.
         if (xhr && xhr.status === 404) {
@@ -1362,8 +1381,8 @@ function fetchRqExamples(suffix) {
     // Check cache first
     var cached = getCachedExamples(repo);
     if (cached) {
-        _fullTreeData = JSON.parse(JSON.stringify(cached));
-        initTreeview(cached, suffix);
+        _fullTreeData = cached;
+        filterExamples(suffix);
         return;
     }
 
@@ -1376,8 +1395,8 @@ function fetchRqExamples(suffix) {
         return enrichTreeWithMetadata(tree);
     }).then(function(enrichedTree) {
         setCachedExamples(repo, enrichedTree);
-        _fullTreeData = JSON.parse(JSON.stringify(enrichedTree));
-        initTreeview(enrichedTree, suffix);
+        _fullTreeData = enrichedTree;
+        filterExamples(suffix);
     }).fail(function(xhr) {
         var message = 'Could not load examples.';
         if (xhr.status === 403) {
@@ -1557,6 +1576,7 @@ function showLabelNameProblems(problems) {
         container.appendChild(p);
     });
     setResult(container);
+    scrollToResult();
 }
 
 // Runs `send` once the term-name list is loaded (when the query uses names), or shows
@@ -1750,10 +1770,36 @@ function onFailure(report) {
     });
 
     setResult(container);
+    scrollToResult();
 }
 
 function setResult(node) {
     display(node, 'result');
+}
+
+// Scroll to the results, an error or a warning, unless the whole box is already on screen.
+// In fullscreen mode the editor covers the page and leaving it restores the old scroll
+// position, so there it waits for showFullscreenResult().
+var _resultInFullscreen = false;
+
+function scrollToResult() {
+    if (typeof editor !== 'undefined' && editor && editor.getOption && editor.getOption('fullScreen')) {
+        _resultInFullscreen = true;
+        return;
+    }
+    var box = document.getElementById('result');
+    if (!box || !box.scrollIntoView) return;
+    var rect = box.getBoundingClientRect();
+    if (rect.top >= 0 && rect.bottom <= window.innerHeight) return;
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
+// Called on leaving fullscreen mode: scroll to what a query run in there gave.
+function showFullscreenResult() {
+    if (!_resultInFullscreen) return;
+    _resultInFullscreen = false;
+    scrollToResult();
 }
 
 function display(node, whereID) {
@@ -1804,6 +1850,7 @@ function displayResult(json, resultTitle) {
         div.appendChild(table);
     }
     setResult(div);
+    scrollToResult();
 }
 
 // ─── Client-side filtering and sorting of the results table ───

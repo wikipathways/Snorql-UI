@@ -28,26 +28,34 @@ footer p{
 }
 
 #result{
-  margin-bottom: 50px;
+  margin-bottom: 20px;
+}
+
+/* The footer comes after the results, and at the bottom of the window when the page is
+   shorter than that. */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+body > * {
+    flex: none;
+}
+body > .container-fluid {
+    width: 100%;
+}
+body > footer {
+    margin-top: auto;
 }
 
 /* A footer of several rows (config.footer as a list of rows, see branding.js): closer rows,
-   later rows in smaller type, and more room under the results so the taller fixed footer
-   doesn't cover their last lines. */
+   later rows in smaller type. */
 footer p.footer-row{
     margin-block-start: 6px;
     margin-block-end: 6px;
 }
 footer p.footer-row + p.footer-row{
     font-size: 12px;
-}
-body:has(footer p.footer-row) #result{
-    margin-bottom: 90px;
-}
-@media (max-width: 767px) {
-    body:has(footer p.footer-row) #result{
-        margin-bottom: 130px;
-    }
 }
 
 .row{
@@ -65,6 +73,31 @@ body:has(footer p.footer-row) #result{
 #examplesMainBody {
   max-height: 450px;
   overflow: scroll;
+}
+
+/* Search field of the examples with a clear button (x) in it */
+.examples-search {
+    position: relative;
+}
+.examples-search .form-control {
+    padding-right: 34px;
+}
+.examples-search-clear {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #777;
+    font-size: 20px;
+    line-height: 34px;
+}
+.examples-search-clear:hover,
+.examples-search-clear:focus {
+    color: #333;
 }
 
 .pre-scrollable {

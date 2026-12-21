@@ -50,9 +50,11 @@ function createSandbox(responses, search) {
     if (!r) return d.reject({ status: 404 });
     return r.ok ? d.resolve(r.body) : d.reject({ status: r.status });
   });
-  const el = () => ({ html: jest.fn(), on: jest.fn(), val: jest.fn(() => 'https://github.com/wikipathways/SPARQLQueries'),
+  // Every field holds the repository address, except the (empty) search fields of the examples.
+  const el = (selector) => ({ html: jest.fn(), on: jest.fn(), remove: jest.fn(),
+    val: jest.fn(() => (/^#input-search/.test(selector) ? '' : 'https://github.com/wikipathways/SPARQLQueries')),
     empty: jest.fn(function () { return this; }), hide: jest.fn(), show: jest.fn(), length: 1 });
-  const $ = Object.assign(jest.fn(() => el()), { Deferred, ajax });
+  const $ = Object.assign(jest.fn((selector) => el(selector)), { Deferred, ajax });
   const sb = {
     window: { SNORQL_CONFIG: { examplesFormat: 'index', examplesBranch: 'master' }, location: { search: search || '' } },
     document: { getElementById: jest.fn(() => null), createElement: jest.fn(() => ({})) },

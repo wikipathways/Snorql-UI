@@ -13,8 +13,8 @@
 	<link rel="stylesheet" type="text/css" href="assets/codemirror/addon/display/fullscreen.css" />
 	<link rel="stylesheet" type="text/css" href="assets/codemirror/addon/hint/show-hint.css" />
 	<link rel="stylesheet" type="text/css" href="assets/css/bootstrap-treeview.min.css" />
-    <link rel="stylesheet" type="text/css" href="assets/css/style.css?v=1.9.0" />
-    <link rel="stylesheet" type="text/css" href="assets/css/theme.css?v=1.9.0" />
+    <link rel="stylesheet" type="text/css" href="assets/css/style.css?v=1.10.0" />
+    <link rel="stylesheet" type="text/css" href="assets/css/theme.css?v=1.10.0" />
 
 	<script src="assets/js/jquery.min.js"></script>
     <script src="assets/js/bootstrap.min.js"></script>
@@ -28,17 +28,17 @@
 	<script src="assets/codemirror/sparql.js"></script>		
 	
 	<script src="assets/js/bootstrap-treeview.min.js"></script>
-    <script src="assets/js/sparql.js?v=1.9.0"></script>
+    <script src="assets/js/sparql.js?v=1.10.0"></script>
     <script src="assets/js/mustache.min.js"></script>
-    <script src="assets/js/config.js?v=1.9.0"></script>
-    <script src="assets/js/branding.js?v=1.9.0"></script>
-    <script src="assets/js/linkouts.js?v=1.9.0"></script>
-    <script src="assets/js/dataversion.js?v=1.9.0"></script>
-    <script src="assets/js/labelnames.js?v=1.9.0"></script>
-    <script src="assets/js/deeplinks.js?v=1.9.0"></script>
-    <script src="assets/js/examples-index.js?v=1.9.0"></script>
-    <script src="assets/js/snorql.js?v=1.9.0"></script>
-	<script src="assets/js/script.js?v=1.9.0"></script>
+    <script src="assets/js/config.js?v=1.10.0"></script>
+    <script src="assets/js/branding.js?v=1.10.0"></script>
+    <script src="assets/js/linkouts.js?v=1.10.0"></script>
+    <script src="assets/js/dataversion.js?v=1.10.0"></script>
+    <script src="assets/js/labelnames.js?v=1.10.0"></script>
+    <script src="assets/js/deeplinks.js?v=1.10.0"></script>
+    <script src="assets/js/examples-index.js?v=1.10.0"></script>
+    <script src="assets/js/snorql.js?v=1.10.0"></script>
+	<script src="assets/js/script.js?v=1.10.0"></script>
   </head>
 
   <body onload="start()">
@@ -147,14 +147,11 @@
 						</div>
 				  </div>
 				  <div id="examplesMainBody" class="panel-body">
-						<!-- <form> -->
-						<div class="form-group">
-						  <label for="input-search" class="sr-only">Search Tree:</label>
-						  <input type="text" class="form-control" id="input-search" placeholder="Search examples..." value="">
+						<div class="form-group examples-search">
+						  <label for="input-search" class="sr-only">Search examples</label>
+						  <input type="text" class="form-control" id="input-search" placeholder="Search examples..." value="" autocomplete="off">
+						  <button type="button" class="examples-search-clear" id="btn-clear-search" title="Clear search" aria-label="Clear search" style="display: none;">&times;</button>
 						</div>
-						<button type="button" class="btn btn-success" id="btn-search">Search</button>
-						<button type="button" class="btn btn-default" id="btn-clear-search">Clear</button>
-						<!-- </form> -->
 						<hr/>
 						<h4>Find SPARQL Examples</h4>
 						<div class="list-group" id="examples"></div>
@@ -173,7 +170,7 @@
 		</div>
 	</div>
 	
-	<footer id="footer" class="footer navbar-fixed-bottom">
+	<footer id="footer" class="footer">
 	  <div class="container-fluid">
 		<p>Powered by <a target="_blank" href="https://wikipathways.org/">WikiPathways</a> (doi:<a target="_blank" href="https://doi.org/10.1093/nar/gkad960">10.1093/nar/gkad960</a>) and <a id="poweredby" href="#">Snorql</a> - Licenced Under <a target="_blank" href="http://creativecommons.org/publicdomain/zero/1.0"><img src="https://mirrors.creativecommons.org/presskit/icons/zero.svg" height="25px"></a></p>
 	  </div>
@@ -214,14 +211,11 @@
 			<h3 class="modal-title text-primary">SPARQL Examples</h3>
 		  </div>
 		  <div id="examplesModalBody" class="modal-body">
-			<!-- <form> -->
-			<div class="form-group">
-			  <label for="input-search" class="sr-only">Search Tree:</label>
-			  <input type="text" class="form-control" id="input-search-fs" placeholder="Search examples..." value="">
+			<div class="form-group examples-search">
+			  <label for="input-search-fs" class="sr-only">Search examples</label>
+			  <input type="text" class="form-control" id="input-search-fs" placeholder="Search examples..." value="" autocomplete="off">
+			  <button type="button" class="examples-search-clear" id="btn-clear-search-fs" title="Clear search" aria-label="Clear search" style="display: none;">&times;</button>
 			</div>
-			<button type="button" class="btn btn-success" id="btn-search-fs">Search</button>
-			<button type="button" class="btn btn-default" id="btn-clear-search-fs">Clear</button>
-			<!-- </form> -->
 			<hr/>
 			<div class="list-group" id="examples-fs"></div> 
 		  </div>
