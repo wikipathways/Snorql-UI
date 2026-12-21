@@ -40,6 +40,8 @@
     "displayResult": "writable",
     "setResult": "writable",
     "display": "writable",
+    "scrollToResult": "writable",
+    "showFullscreenResult": "writable",
     "jsonToHTML": "writable",
     "toQName": "writable",
     "toQNameOrURI": "writable",

@@ -1557,6 +1557,7 @@ function showLabelNameProblems(problems) {
         container.appendChild(p);
     });
     setResult(container);
+    scrollToResult();
 }
 
 // Runs `send` once the term-name list is loaded (when the query uses names), or shows
@@ -1750,10 +1751,36 @@ function onFailure(report) {
     });
 
     setResult(container);
+    scrollToResult();
 }
 
 function setResult(node) {
     display(node, 'result');
+}
+
+// Scroll to the results, an error or a warning, unless the whole box is already on screen.
+// In fullscreen mode the editor covers the page and leaving it restores the old scroll
+// position, so there it waits for showFullscreenResult().
+var _resultInFullscreen = false;
+
+function scrollToResult() {
+    if (typeof editor !== 'undefined' && editor && editor.getOption && editor.getOption('fullScreen')) {
+        _resultInFullscreen = true;
+        return;
+    }
+    var box = document.getElementById('result');
+    if (!box || !box.scrollIntoView) return;
+    var rect = box.getBoundingClientRect();
+    if (rect.top >= 0 && rect.bottom <= window.innerHeight) return;
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
+// Called on leaving fullscreen mode: scroll to what a query run in there gave.
+function showFullscreenResult() {
+    if (!_resultInFullscreen) return;
+    _resultInFullscreen = false;
+    scrollToResult();
 }
 
 function display(node, whereID) {
@@ -1804,6 +1831,7 @@ function displayResult(json, resultTitle) {
         div.appendChild(table);
     }
     setResult(div);
+    scrollToResult();
 }
 
 // ─── Client-side filtering and sorting of the results table ───
