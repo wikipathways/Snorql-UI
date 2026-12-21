@@ -51,47 +51,33 @@ jQuery(document).ready(function() {
 
         //----------------  END OF Populate query from URL (if available) -----------------------
 
-		//---------------- Search funcionality starts ------------------------
+        // Filter the examples while typing: the panel (suffix '') and the examples window
+        // in fullscreen mode ('-fs') each have their own field and tree.
+        ['', '-fs'].forEach(function(suffix) {
+            var $field = $('#input-search' + suffix);
+            var $clear = $('#btn-clear-search' + suffix);
+            var timer = null;
+            var filterNow = function() {
+                clearTimeout(timer);
+                filterExamples(suffix);
+            };
 
-        var search = function(e) {
-          var pattern = $('#input-search').val();
-          if (pattern) {
-              searchExamples(pattern, '');
-          }
-        }
-
-        $('#btn-search').on('click', search);
-
-        $('#btn-clear-search').on('click', function (e) {
-          $('#input-search').val('');
-          // Restore full tree
-          if (typeof _fullTreeData !== 'undefined' && _fullTreeData) {
-              initTreeview(JSON.parse(JSON.stringify(_fullTreeData)), '');
-          }
+            $field.on('input', function() {
+                $clear.toggle($field.val() !== '');
+                clearTimeout(timer);
+                timer = setTimeout(filterNow, 150);
+            });
+            $field.on('keydown', function(e) {
+                if (e.key !== 'Enter') return;
+                e.preventDefault();
+                filterNow();
+            });
+            $clear.on('click', function() {
+                $field.val('').trigger('focus');
+                $clear.hide();
+                filterNow();
+            });
         });
-
-        //---------------- Search funcionality ends ------------------------
-
-        //---------------- Search funcionality Fullscreen starts ------------------------
-
-        var searchfs = function(e) {
-          var pattern = $('#input-search-fs').val();
-          if (pattern) {
-              searchExamples(pattern, '-fs');
-          }
-        }
-
-        $('#btn-search-fs').on('click', searchfs);
-
-        $('#btn-clear-search-fs').on('click', function (e) {
-          $('#input-search-fs').val('');
-          // Restore full tree
-          if (typeof _fullTreeData !== 'undefined' && _fullTreeData) {
-              initTreeview(JSON.parse(JSON.stringify(_fullTreeData)), '-fs');
-          }
-        });
-
-        //---------------- Search funcionality Fullscreen ends ------------------------
 
         jQuery("#copy-button").on("click", function() {
             var query = editor.getDoc().getValue();

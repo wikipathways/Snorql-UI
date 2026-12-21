@@ -75,6 +75,31 @@ footer p.footer-row + p.footer-row{
   overflow: scroll;
 }
 
+/* Search field of the examples with a clear button (x) in it */
+.examples-search {
+    position: relative;
+}
+.examples-search .form-control {
+    padding-right: 34px;
+}
+.examples-search-clear {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #777;
+    font-size: 20px;
+    line-height: 34px;
+}
+.examples-search-clear:hover,
+.examples-search-clear:focus {
+    color: #333;
+}
+
 .pre-scrollable {
     max-height: 550px;
     overflow-y: scroll;

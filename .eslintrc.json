@@ -35,6 +35,7 @@
     "mainAjax": "writable",
     "getIndexFromTree": "writable",
     "fetchExamples": "writable",
+    "filterExamples": "writable",
     "start": "writable",
     "doQuery": "writable",
     "displayResult": "writable",

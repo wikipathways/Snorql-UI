@@ -873,13 +873,32 @@ function filterTreeBySearch(nodes, lowerPattern) {
     return result;
 }
 
-function searchExamples(pattern, suffix) {
-    if (!pattern || !_fullTreeData) return;
+// Draw the examples tree of the panel ('') or of the window in fullscreen mode ('-fs'):
+// everything when its search field is empty, otherwise the matches with their folders open.
+// Also called when the list has loaded, so text typed before that is not ignored.
+function filterExamples(suffix) {
+    if (!_fullTreeData) return;
 
-    var lowerPattern = pattern.toLowerCase();
-    var filtered = filterTreeBySearch(_fullTreeData, lowerPattern);
+    // The description of an example under the pointer would stay behind without its row.
+    $('.popover').remove();
 
+    var pattern = ($('#input-search' + suffix).val() || '').trim().toLowerCase();
+    if (!pattern) {
+        initTreeview(JSON.parse(JSON.stringify(_fullTreeData)), suffix);
+        return;
+    }
+
+    var filtered = filterTreeBySearch(_fullTreeData, pattern);
+    var $tree = $('#examples' + suffix);
+    if (filtered.length === 0) {
+        if ($tree.data('treeview')) $tree.treeview('remove');
+        $tree.empty().append($('<p class="text-muted examples-no-match"></p>').text('No examples match.'));
+        return;
+    }
     initTreeview(filtered, suffix);
+    if (filtered.some(function(node) { return node.nodes; })) {
+        $tree.treeview('expandAll', { silent: true });
+    }
 }
 
 // Show an example query from an .rq file: description panel, parameter panel and editor.
@@ -1023,8 +1042,8 @@ function loadExamplesHistory() {
 function fetchIndexExamples(suffix) {
     loadExamplesIndex().done(function(index) {
         var tree = ExamplesIndex.buildTree(index);
-        _fullTreeData = JSON.parse(JSON.stringify(tree));
-        initTreeview(tree, suffix);
+        _fullTreeData = tree;
+        filterExamples(suffix);
     }).fail(function(xhr) {
         // No published index (yet): list the .rq files as before.
         if (xhr && xhr.status === 404) {
@@ -1362,8 +1381,8 @@ function fetchRqExamples(suffix) {
     // Check cache first
     var cached = getCachedExamples(repo);
     if (cached) {
-        _fullTreeData = JSON.parse(JSON.stringify(cached));
-        initTreeview(cached, suffix);
+        _fullTreeData = cached;
+        filterExamples(suffix);
         return;
     }
 
@@ -1376,8 +1395,8 @@ function fetchRqExamples(suffix) {
         return enrichTreeWithMetadata(tree);
     }).then(function(enrichedTree) {
         setCachedExamples(repo, enrichedTree);
-        _fullTreeData = JSON.parse(JSON.stringify(enrichedTree));
-        initTreeview(enrichedTree, suffix);
+        _fullTreeData = enrichedTree;
+        filterExamples(suffix);
     }).fail(function(xhr) {
         var message = 'Could not load examples.';
         if (xhr.status === 403) {
