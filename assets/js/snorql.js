@@ -1773,17 +1773,26 @@ function displayResult(json, resultTitle) {
     hideQuerySpinner();
 
     var div = document.createElement('div');
+    var isAsk = typeof json.boolean === 'boolean';
 
     var resCount = document.createElement("small");
     resCount.classList.add("text-muted");
-    resCount.appendChild(document.createTextNode(" ("+json.results.bindings.length+" results in "+json.executionTime+" seconds)"));
+    resCount.appendChild(document.createTextNode(isAsk
+        ? " (in "+json.executionTime+" seconds)"
+        : " ("+json.results.bindings.length+" results in "+json.executionTime+" seconds)"));
 
     var title = document.createElement('h3');
     title.appendChild(document.createTextNode(resultTitle));
     title.appendChild(resCount);
     div.appendChild(title);
 
-    if (json.results.bindings.length == 0) {
+    if (isAsk) {
+        // An ASK response has a boolean instead of head.vars and results.
+        var answer = document.createElement('p');
+        answer.className = 'ask-result';
+        answer.appendChild(document.createTextNode(String(json.boolean)));
+        div.appendChild(answer);
+    } else if (json.results.bindings.length == 0) {
         var p = document.createElement('p');
         p.className = 'empty';
         p.appendChild(document.createTextNode('[no results]'));
@@ -2188,6 +2197,14 @@ function renderOutput(results, type, filename){
 function exportCSV(json, filename){
 
     if (typeof json !== 'undefined') {
+
+        // The answer of an ASK query becomes a table of one column and one row.
+        if (typeof json.boolean === 'boolean') {
+            json = {
+                head: { vars: ['boolean'] },
+                results: { bindings: [{ boolean: { type: 'literal', value: String(json.boolean) } }] }
+            };
+        }
 
         var csv = "";
 
